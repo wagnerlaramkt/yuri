@@ -1074,13 +1074,17 @@ fieldset.attendance-fieldset {
   }
 
   .admin-stats {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(3, 1fr);
   }
 }
 
 @media (min-width: 960px) {
   .gifts-grid {
     grid-template-columns: repeat(4, 1fr);
+  }
+
+  .admin-stats {
+    grid-template-columns: repeat(5, 1fr);
   }
 }
 

@@ -3,6 +3,7 @@ export interface RsvpRecord {
   full_name: string;
   attending: boolean;
   companions: number;
+  children_count: number;
   created_at: string;
   updated_at: string;
 }
@@ -13,5 +14,6 @@ export interface RsvpSubmitResult {
   full_name: string;
   attending: boolean;
   companions: number;
+  children_count: number;
 }
 

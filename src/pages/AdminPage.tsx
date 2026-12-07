@@ -42,6 +42,7 @@ export function AdminPage() {
   const [editName, setEditName] = useState('');
   const [editAttending, setEditAttending] = useState(true);
   const [editCompanions, setEditCompanions] = useState(0);
+  const [editChildrenCount, setEditChildrenCount] = useState(0);
   const [savingEdit, setSavingEdit] = useState(false);
 
   useEffect(() => {
@@ -125,6 +126,7 @@ export function AdminPage() {
     setEditName(row.full_name);
     setEditAttending(row.attending);
     setEditCompanions(row.companions);
+    setEditChildrenCount(row.children_count ?? 0);
   };
 
   const saveEdit = async (id: string) => {
@@ -135,6 +137,7 @@ export function AdminPage() {
         full_name: editName.trim(),
         attending: editAttending,
         companions: editAttending ? editCompanions : 0,
+        children_count: editAttending ? editChildrenCount : 0,
       });
       setRsvps((prev) => prev.map((item) => (item.id === id ? updated : item)));
       setEditingId(null);
@@ -160,11 +163,13 @@ export function AdminPage() {
     const confirmed = rsvps.filter((r) => r.attending);
     const declined = rsvps.filter((r) => !r.attending);
     const totalCompanions = confirmed.reduce((sum, r) => sum + (r.companions || 0), 0);
+    const totalChildren = confirmed.reduce((sum, r) => sum + (r.children_count || 0), 0);
     return {
       confirmedCount: confirmed.length,
       declinedCount: declined.length,
       totalCompanions,
-      totalPeople: confirmed.length + totalCompanions,
+      totalChildren,
+      totalPeople: confirmed.length + totalCompanions + totalChildren,
     };
   }, [rsvps]);
 
@@ -323,6 +328,10 @@ export function AdminPage() {
                 <span className="stat-card__value">{stats.totalCompanions}</span>
               </div>
               <div className="stat-card">
+                <span className="stat-card__label">Crianças (até 12)</span>
+                <span className="stat-card__value">{stats.totalChildren}</span>
+              </div>
+              <div className="stat-card">
                 <span className="stat-card__label">Total de Pessoas</span>
                 <span className="stat-card__value">{stats.totalPeople}</span>
               </div>
@@ -385,19 +394,20 @@ export function AdminPage() {
                     <th>Nome completo</th>
                     <th>Presença</th>
                     <th>Acompanhantes</th>
+                    <th>Crianças (≤12)</th>
                     <th>Ações</th>
                   </tr>
                 </thead>
                 <tbody>
                   {loadingData ? (
                     <tr>
-                      <td colSpan={4} style={{ textAlign: 'center', color: 'var(--color-text-muted)' }}>
+                      <td colSpan={5} style={{ textAlign: 'center', color: 'var(--color-text-muted)' }}>
                         Carregando confirmações...
                       </td>
                     </tr>
                   ) : filteredRsvps.length === 0 ? (
                     <tr>
-                      <td colSpan={4} style={{ textAlign: 'center', color: 'var(--color-text-muted)' }}>
+                      <td colSpan={5} style={{ textAlign: 'center', color: 'var(--color-text-muted)' }}>
                         Nenhuma confirmação encontrada.
                       </td>
                     </tr>
@@ -427,7 +437,10 @@ export function AdminPage() {
                                 onChange={(e) => {
                                   const next = e.target.value === 'yes';
                                   setEditAttending(next);
-                                  if (!next) setEditCompanions(0);
+                                  if (!next) {
+                                    setEditCompanions(0);
+                                    setEditChildrenCount(0);
+                                  }
                                 }}
                                 aria-label="Editar presença"
                               >
@@ -459,6 +472,29 @@ export function AdminPage() {
                               />
                             ) : row.attending ? (
                               row.companions
+                            ) : (
+                              '—'
+                            )}
+                          </td>
+                          <td>
+                            {isEditing ? (
+                              <input
+                                type="number"
+                                min={0}
+                                max={20}
+                                className="field__input"
+                                style={{ maxWidth: '90px' }}
+                                disabled={!editAttending}
+                                value={editAttending ? editChildrenCount : 0}
+                                onChange={(e) =>
+                                  setEditChildrenCount(
+                                    Math.max(0, Math.min(20, Number(e.target.value) || 0))
+                                  )
+                                }
+                                aria-label="Editar quantidade de crianças até 12 anos"
+                              />
+                            ) : row.attending ? (
+                              row.children_count ?? 0
                             ) : (
                               '—'
                             )}

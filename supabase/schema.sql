@@ -14,9 +14,13 @@ create table if not exists public.rsvps (
   ) stored,
   attending boolean not null,
   companions integer not null default 0 check (companions >= 0 and companions <= 20),
+  children_count integer not null default 0 check (children_count >= 0 and children_count <= 20),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+alter table public.rsvps
+  add column if not exists children_count integer not null default 0 check (children_count >= 0 and children_count <= 20);
 
 create unique index if not exists rsvps_normalized_name_uidx
   on public.rsvps (normalized_name);
@@ -57,10 +61,13 @@ create policy "Authenticated admins can manage rsvps"
 -- RPC PÚBLICA SEGURA PARA ENVIO E ATUALIZAÇÃO DE RSVP
 -- Evita duplicidades pelo nome normalizado sem expor a tabela publicamente.
 -- =============================================================================
+drop function if exists public.submit_rsvp(text, boolean, integer, boolean);
+
 create or replace function public.submit_rsvp(
   p_full_name text,
   p_attending boolean,
   p_companions integer default 0,
+  p_children_count integer default 0,
   p_confirm_update boolean default false
 )
 returns jsonb
@@ -72,6 +79,7 @@ declare
   v_clean_name text;
   v_normalized text;
   v_companions integer;
+  v_children_count integer;
   v_existing record;
   v_new_id uuid;
 begin
@@ -90,8 +98,12 @@ begin
     when p_attending then greatest(0, least(coalesce(p_companions, 0), 20))
     else 0
   end;
+  v_children_count := case
+    when p_attending then greatest(0, least(coalesce(p_children_count, 0), 20))
+    else 0
+  end;
 
-  select id, full_name, attending, companions
+  select id, full_name, attending, companions, children_count
     into v_existing
     from public.rsvps
    where normalized_name = v_normalized
@@ -104,7 +116,8 @@ begin
         'id', v_existing.id,
         'full_name', v_existing.full_name,
         'attending', v_existing.attending,
-        'companions', v_existing.companions
+        'companions', v_existing.companions,
+        'children_count', v_existing.children_count
       );
     end if;
 
@@ -112,6 +125,7 @@ begin
        set full_name = v_clean_name,
            attending = p_attending,
            companions = v_companions,
+           children_count = v_children_count,
            updated_at = now()
      where id = v_existing.id;
 
@@ -120,12 +134,13 @@ begin
       'id', v_existing.id,
       'full_name', v_clean_name,
       'attending', p_attending,
-      'companions', v_companions
+      'companions', v_companions,
+      'children_count', v_children_count
     );
   end if;
 
-  insert into public.rsvps (full_name, attending, companions)
-  values (v_clean_name, p_attending, v_companions)
+  insert into public.rsvps (full_name, attending, companions, children_count)
+  values (v_clean_name, p_attending, v_companions, v_children_count)
   returning id into v_new_id;
 
   return jsonb_build_object(
@@ -133,11 +148,12 @@ begin
     'id', v_new_id,
     'full_name', v_clean_name,
     'attending', p_attending,
-    'companions', v_companions
+    'companions', v_companions,
+    'children_count', v_children_count
   );
 end;
 $$;
 
-revoke all on function public.submit_rsvp(text, boolean, integer, boolean) from public;
-grant execute on function public.submit_rsvp(text, boolean, integer, boolean) to anon, authenticated;
+revoke all on function public.submit_rsvp(text, boolean, integer, integer, boolean) from public;
+grant execute on function public.submit_rsvp(text, boolean, integer, integer, boolean) to anon, authenticated;
 

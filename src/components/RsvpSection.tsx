@@ -10,6 +10,15 @@ interface SavedRsvp {
   fullName: string;
   attending: boolean;
   companions: number;
+  childrenCount: number;
+}
+
+function formatAttendanceSummary(attending: boolean, companions: number, childrenCount: number) {
+  if (!attending) return 'Não poderá comparecer';
+  const parts: string[] = [];
+  if (companions > 0) parts.push(`${companions} acompanhante(s)`);
+  if (childrenCount > 0) parts.push(`${childrenCount} criança(s) até 12 anos`);
+  return parts.length > 0 ? `Confirmado + ${parts.join(' e ')}` : 'Confirmado';
 }
 
 export function RsvpSection() {
@@ -18,6 +27,7 @@ export function RsvpSection() {
   const [fullName, setFullName] = useState('');
   const [attending, setAttending] = useState<'yes' | 'no' | ''>('');
   const [companions, setCompanions] = useState(0);
+  const [childrenCount, setChildrenCount] = useState(0);
 
   const [nameTouched, setNameTouched] = useState(false);
   const [attendanceError, setAttendanceError] = useState('');
@@ -28,8 +38,16 @@ export function RsvpSection() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
-        const parsed = JSON.parse(raw) as SavedRsvp;
-        if (parsed?.fullName) return parsed;
+        const parsed = JSON.parse(raw) as Partial<SavedRsvp>;
+        if (parsed?.fullName) {
+          return {
+            id: parsed.id ?? '',
+            fullName: parsed.fullName,
+            attending: Boolean(parsed.attending),
+            companions: typeof parsed.companions === 'number' ? parsed.companions : 0,
+            childrenCount: typeof parsed.childrenCount === 'number' ? parsed.childrenCount : 0,
+          };
+        }
       }
     } catch {
       // Ignore invalid localStorage state
@@ -58,6 +76,7 @@ export function RsvpSection() {
     setFullName(target.fullName);
     setAttending(target.attending ? 'yes' : 'no');
     setCompanions(target.attending ? target.companions : 0);
+    setChildrenCount(target.attending ? target.childrenCount : 0);
     setIsEditingExisting(true);
     setSubmittedState(null);
     setDuplicatePrompt(null);
@@ -75,6 +94,7 @@ export function RsvpSection() {
         fullName: fullName.trim(),
         attending: attending === 'yes',
         companions: attending === 'yes' ? companions : 0,
+        childrenCount: attending === 'yes' ? childrenCount : 0,
         confirmUpdate,
       });
 
@@ -84,6 +104,7 @@ export function RsvpSection() {
           fullName: result.full_name,
           attending: result.attending,
           companions: result.companions,
+          childrenCount: result.children_count ?? 0,
         });
         return;
       }
@@ -93,6 +114,7 @@ export function RsvpSection() {
         fullName: result.full_name,
         attending: result.attending,
         companions: result.companions,
+        childrenCount: result.children_count ?? 0,
       };
       persistLocalRsvp(nextRecord);
       setDuplicatePrompt(null);
@@ -193,13 +215,11 @@ export function RsvpSection() {
                     <UserCheck size={20} style={{ flexShrink: 0, marginTop: '2px' }} aria-hidden="true" />
                     <div>
                       Já recebemos uma resposta sua como <strong>{savedRsvp.fullName}</strong> (
-                      {savedRsvp.attending
-                        ? `Confirmado${
-                            savedRsvp.companions > 0
-                              ? ` + ${savedRsvp.companions} acompanhante(s)`
-                              : ''
-                          }`
-                        : 'Não poderá comparecer'}
+                      {formatAttendanceSummary(
+                        savedRsvp.attending,
+                        savedRsvp.companions,
+                        savedRsvp.childrenCount
+                      )}
                       ).
                     </div>
                   </div>
@@ -282,6 +302,7 @@ export function RsvpSection() {
                         onChange={() => {
                           setAttending('no');
                           setCompanions(0);
+                          setChildrenCount(0);
                           setAttendanceError('');
                         }}
                       />
@@ -297,49 +318,95 @@ export function RsvpSection() {
                 </fieldset>
 
                 {attending === 'yes' ? (
-                  <div className="field">
-                    <label htmlFor="companions-count" className="field__label">
-                      Quantidade de acompanhantes
-                    </label>
-                    <span id="companions-hint" className="field__hint">
-                      Informe quantas pessoas irão com você (não precisa contar você).
-                    </span>
-                    <div className="companions-stepper">
-                      <button
-                        type="button"
-                        className="stepper-btn"
-                        aria-label="Diminuir acompanhantes"
-                        disabled={companions <= 0}
-                        onClick={() => setCompanions((c) => Math.max(0, c - 1))}
-                      >
-                        −
-                      </button>
-                      <input
-                        id="companions-count"
-                        name="companions"
-                        type="text"
-                        inputMode="numeric"
-                        pattern="[0-9]*"
-                        className="field__input stepper-input"
-                        value={companions}
-                        aria-describedby="companions-hint"
-                        onChange={(e) => {
-                          const digits = e.target.value.replace(/\D/g, '');
-                          const parsed = digits === '' ? 0 : Math.min(20, parseInt(digits, 10));
-                          setCompanions(parsed);
-                        }}
-                      />
-                      <button
-                        type="button"
-                        className="stepper-btn"
-                        aria-label="Aumentar acompanhantes"
-                        disabled={companions >= 20}
-                        onClick={() => setCompanions((c) => Math.min(20, c + 1))}
-                      >
-                        +
-                      </button>
+                  <>
+                    <div className="field">
+                      <label htmlFor="companions-count" className="field__label">
+                        Quantidade de acompanhantes (acima de 12 anos)
+                      </label>
+                      <span id="companions-hint" className="field__hint">
+                        Informe quantos adultos ou jovens acima de 12 anos irão com você (não precisa contar você).
+                      </span>
+                      <div className="companions-stepper">
+                        <button
+                          type="button"
+                          className="stepper-btn"
+                          aria-label="Diminuir acompanhantes"
+                          disabled={companions <= 0}
+                          onClick={() => setCompanions((c) => Math.max(0, c - 1))}
+                        >
+                          −
+                        </button>
+                        <input
+                          id="companions-count"
+                          name="companions"
+                          type="text"
+                          inputMode="numeric"
+                          pattern="[0-9]*"
+                          className="field__input stepper-input"
+                          value={companions}
+                          aria-describedby="companions-hint"
+                          onChange={(e) => {
+                            const digits = e.target.value.replace(/\D/g, '');
+                            const parsed = digits === '' ? 0 : Math.min(20, parseInt(digits, 10));
+                            setCompanions(parsed);
+                          }}
+                        />
+                        <button
+                          type="button"
+                          className="stepper-btn"
+                          aria-label="Aumentar acompanhantes"
+                          disabled={companions >= 20}
+                          onClick={() => setCompanions((c) => Math.min(20, c + 1))}
+                        >
+                          +
+                        </button>
+                      </div>
                     </div>
-                  </div>
+
+                    <div className="field">
+                      <label htmlFor="children-count" className="field__label">
+                        Quantidade de crianças (até 12 anos)
+                      </label>
+                      <span id="children-hint" className="field__hint">
+                        Informe quantas crianças de até 12 anos irão com você.
+                      </span>
+                      <div className="companions-stepper">
+                        <button
+                          type="button"
+                          className="stepper-btn"
+                          aria-label="Diminuir crianças"
+                          disabled={childrenCount <= 0}
+                          onClick={() => setChildrenCount((c) => Math.max(0, c - 1))}
+                        >
+                          −
+                        </button>
+                        <input
+                          id="children-count"
+                          name="children_count"
+                          type="text"
+                          inputMode="numeric"
+                          pattern="[0-9]*"
+                          className="field__input stepper-input"
+                          value={childrenCount}
+                          aria-describedby="children-hint"
+                          onChange={(e) => {
+                            const digits = e.target.value.replace(/\D/g, '');
+                            const parsed = digits === '' ? 0 : Math.min(20, parseInt(digits, 10));
+                            setChildrenCount(parsed);
+                          }}
+                        />
+                        <button
+                          type="button"
+                          className="stepper-btn"
+                          aria-label="Aumentar crianças"
+                          disabled={childrenCount >= 20}
+                          onClick={() => setChildrenCount((c) => Math.min(20, c + 1))}
+                        >
+                          +
+                        </button>
+                      </div>
+                    </div>
+                  </>
                 ) : null}
 
                 {duplicatePrompt ? (
@@ -347,13 +414,11 @@ export function RsvpSection() {
                     <div>
                       Já existe uma confirmação registrada para{' '}
                       <strong>{duplicatePrompt.fullName}</strong> (
-                      {duplicatePrompt.attending
-                        ? `Confirmado${
-                            duplicatePrompt.companions > 0
-                              ? ` + ${duplicatePrompt.companions} acompanhante(s)`
-                              : ''
-                          }`
-                        : 'Não poderá comparecer'}
+                      {formatAttendanceSummary(
+                        duplicatePrompt.attending,
+                        duplicatePrompt.companions,
+                        duplicatePrompt.childrenCount
+                      )}
                       ). Deseja atualizar essa resposta?
                     </div>
                     <div className="alert__actions">
