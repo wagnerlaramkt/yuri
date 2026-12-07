@@ -29,9 +29,9 @@ export const EVENT_CONFIG = {
     sectionTitle: 'NOSSO DIA DE JOGO',
     birthdayPerson: 'Yuri',
     date: '24/01/27',
-    time: '15:00',
+    time: '10:00',
     location: 'Chácara Aurora - FRG',
-    mapUrl: 'https://maps.app.goo.gl/YBpTPAooQ2w2Djma8',
+    mapUrl: 'https://www.google.com/maps?q=-25.7004267,-49.2523567&z=17&hl=pt-BR',
     mapButtonLabel: 'VER LOCALIZAÇÃO',
   },
   gifts: {
@@ -42,7 +42,12 @@ export const EVENT_CONFIG = {
       {
         id: 'roupas',
         title: 'ROUPAS',
-        items: ['Roupas tamanho 8 anos.', 'Pijamas de super-heróis.'],
+        items: [
+          'Roupas tamanho 8 anos.',
+          'Pijamas de super-heróis.',
+          'Roupas de Frio.',
+          'Conjuntos.',
+        ],
       },
       {
         id: 'calcados',
@@ -70,8 +75,7 @@ export const EVENT_CONFIG = {
   },
   gallery: {
     sectionTitle: 'MOMENTOS DO CRAQUE',
-    subtitle:
-      'Espaço reservado para as fotos especiais do Yuri que serão adicionadas em breve.',
+    subtitle: '',
     /**
      * Caminho automático para as fotos 1, 2, 3 e 4:
      * Basta colocar os arquivos `1.jpg`, `2.jpg`, `3.jpg` e `4.jpg`

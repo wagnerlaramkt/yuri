@@ -1,3 +1,4 @@
+import { BackgroundMusic } from '../components/BackgroundMusic';
 import { EventInfoSection } from '../components/EventInfoSection';
 import { Footer } from '../components/Footer';
 import { GallerySection } from '../components/GallerySection';
@@ -16,6 +17,7 @@ export function HomePage() {
         <RsvpSection />
       </main>
       <Footer />
+      <BackgroundMusic />
     </>
   );
 }

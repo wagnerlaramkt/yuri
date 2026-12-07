@@ -1083,3 +1083,87 @@ fieldset.attendance-fieldset {
     grid-template-columns: repeat(4, 1fr);
   }
 }
+
+/* ==========================================================================
+   BACKGROUND MUSIC FLOATING BUTTON
+   ========================================================================== */
+.music-fab {
+  position: fixed;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  z-index: 40;
+  display: inline-grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 180ms ease-out,
+    border-color 180ms ease-out,
+    color 180ms ease-out,
+    box-shadow 180ms ease-out,
+    transform 150ms ease-out,
+    scale 150ms ease-out;
+}
+
+.music-fab--paused {
+  background: rgba(18, 18, 23, 0.88);
+  backdrop-filter: blur(8px);
+  color: var(--color-text-muted);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+}
+
+.music-fab--playing {
+  background: linear-gradient(135deg, var(--color-red) 0%, var(--color-red-dark) 100%);
+  border-color: rgba(255, 255, 255, 0.28);
+  color: var(--color-white);
+  box-shadow: 0 8px 24px var(--color-red-glow);
+}
+
+.music-fab:hover {
+  transform: translateY(-2px);
+  border-color: var(--color-red-bright);
+  color: var(--color-white);
+}
+
+.music-fab--playing:hover {
+  box-shadow: 0 10px 28px rgba(227, 6, 19, 0.5);
+}
+
+.music-fab:active {
+  scale: 0.94;
+}
+
+.music-fab__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .music-fab__icon {
+    animation: music-icon-pop 200ms ease-out;
+  }
+}
+
+@keyframes music-icon-pop {
+  from {
+    opacity: 0.35;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (min-width: 640px) {
+  .music-fab {
+    right: 1.5rem;
+    bottom: 1.5rem;
+  }
+}

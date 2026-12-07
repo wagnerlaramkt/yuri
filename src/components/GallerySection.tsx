@@ -53,7 +53,7 @@ export function GallerySection() {
           <h2 id="galeria-title" className="section__title">
             {gallery.sectionTitle}
           </h2>
-          <p className="section__subtitle">{gallery.subtitle}</p>
+          {gallery.subtitle ? <p className="section__subtitle">{gallery.subtitle}</p> : null}
         </div>
 
         <div className="gallery-grid">
