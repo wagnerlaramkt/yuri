@@ -52,7 +52,7 @@ export const EVENT_CONFIG = {
       {
         id: 'calcados',
         title: 'CALÇADOS',
-        items: ['Número 27.'],
+        items: ['Número 27/28.'],
       },
       {
         id: 'futebol',
