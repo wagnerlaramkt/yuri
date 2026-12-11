@@ -20,6 +20,7 @@ export const EVENT_CONFIG = {
     eyebrow: 'UMA GRANDE COMEMORAÇÃO ESTÁ CHEGANDO!',
     title: 'VOCÊ ESTÁ CONVOCADO!',
     name: 'YURI',
+    ageLabel: 'Aniversário de 6 anos',
     subtitle: 'Prepare-se para comemorar esse dia especial com a gente!',
     ctaLabel: 'CONFIRMAR PRESENÇA',
     stadiumImage: '/images/arena-da-baixada.jpg',

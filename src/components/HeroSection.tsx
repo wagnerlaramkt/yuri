@@ -35,6 +35,8 @@ export function HeroSection() {
           <span className="hero__name-bar" aria-hidden="true" />
         </div>
 
+        <p className="hero__age">{hero.ageLabel}</p>
+
         <p className="hero__subtitle">{hero.subtitle}</p>
 
         <a href="#rsvp" className="btn btn--primary">
